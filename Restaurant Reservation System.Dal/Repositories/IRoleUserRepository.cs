@@ -71,4 +71,13 @@ namespace Restaurant_Reservation_System.Dal.Repositories
             await _context.SaveChangesAsync();
         }
     }
+
+
+
+    // ეს კოდი ქმნის RoleUserRepository კლასს, რომელიც მართავს მომხმარებლისა და როლის კავშირს (User-Role relationship).
+    // GetRolesByUserId მეთოდი აბრუნებს კონკრეტული მომხმარებლის ყველა როლს.
+    // SetRoleByUserId მეთოდი ამატებს როლს მომხმარებელზე (თუ უკვე არ აქვს მინიჭებული).
+    // RemoveRoleByUserId მეთოდი შლის კონკრეტულ როლს მომხმარებლიდან და აბრუნებს წარმატების სტატუსს.
+    // DeleteByUserAndRoleId მეთოდი ასევე შლის კავშირს მომხმარებელსა და როლს შორის (უბრალოდ არ აბრუნებს შედეგს).
+    // გამოიყენება ავტორიზაციის სისტემაში მომხმარებლის როლების სამართავად.
 }

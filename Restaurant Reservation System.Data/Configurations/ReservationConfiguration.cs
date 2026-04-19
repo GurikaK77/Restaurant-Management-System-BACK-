@@ -42,6 +42,11 @@ namespace Restaurant_Reservation_System.Data.Configurations
                 .WithMany(u => u.Reservations)
                 .HasForeignKey(r => r.StatusId)
                 .OnDelete(DeleteBehavior.Cascade);
+            // Reservation => Table
+            builder.HasOne(r => r.Table)
+                   .WithMany(t => t.Reservations)
+                   .HasForeignKey(r => r.TableId)
+                   .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

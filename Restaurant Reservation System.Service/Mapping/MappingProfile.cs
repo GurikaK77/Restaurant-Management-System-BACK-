@@ -1,11 +1,13 @@
 ﻿using AutoMapper;
 using Restaurant_Reservation_System.Data.Entities;
 using Restaurant_Reservation_System.Service.DTOs.Menu;
+using Restaurant_Reservation_System.Service.DTOs.MenuItem;
 using Restaurant_Reservation_System.Service.DTOs.Person;
 using Restaurant_Reservation_System.Service.DTOs.Reservation;
 using Restaurant_Reservation_System.Service.DTOs.Restaurant;
 using Restaurant_Reservation_System.Service.DTOs.Role;
 using Restaurant_Reservation_System.Service.DTOs.RoleUser;
+using Restaurant_Reservation_System.Service.DTOs.Table;
 using Restaurant_Reservation_System.Service.DTOs.User;
 using System;
 using System.Collections.Generic;
@@ -15,6 +17,7 @@ namespace Restaurant_Reservation_System.Service.Mapping
 {
     public class MappingProfile : Profile
     {
+        //DTO = Data Transfer Object
         public MappingProfile()
         {
             // Person
@@ -35,7 +38,9 @@ namespace Restaurant_Reservation_System.Service.Mapping
             CreateMap<Person, PersonDTO>();
 
             // Role 
-            CreateMap<Role, RoleDTO>();
+            CreateMap<Role, RoleDTO>().ReverseMap();
+            CreateMap<CreateRoleDTO, Role>();
+            CreateMap<UpdateRoleDTO, Role>();
 
             // RoleUser
             CreateMap<RoleUser, RoleUserDTO>().ReverseMap();
@@ -63,7 +68,7 @@ namespace Restaurant_Reservation_System.Service.Mapping
                     opts.Condition((src, dest, srcMember) => srcMember != null));
 
             // Menu
-            CreateMap<Menu, MenuDTO>();
+            CreateMap<Menu, MenuDTO>().ReverseMap();
             CreateMap<CreateMenuDTO, Menu>();
             CreateMap<UpdateMenuDTO, Menu>();
 
@@ -71,6 +76,20 @@ namespace Restaurant_Reservation_System.Service.Mapping
             CreateMap<Restaurant, RestaurantDTO>().ReverseMap();
             CreateMap<CreateRestaurantDTO, Restaurant>();
             CreateMap<UpdateRestaurantDTO, Restaurant>();
+
+            // MenuItem
+            CreateMap<MenuItem, MenuItemDto>().ReverseMap();
+
+            CreateMap<CreateMenuItemDto, MenuItem>()
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore());
+
+            CreateMap<UpdateMenuItemDto, MenuItem>()
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore());
+
+
+            CreateMap<RestaurantTable, TableDto>();
+            CreateMap<CreateTableDto, RestaurantTable>();
+            CreateMap<UpdateTableAvailabilityDto, RestaurantTable>();
         }
     }
 }

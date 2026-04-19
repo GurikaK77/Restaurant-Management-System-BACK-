@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -7,6 +6,8 @@ using Restaurant_Reservation_System.Data;
 using Restaurant_Reservation_System.Service;
 using Restaurant_Reservation_System.Service.Interfaces;
 using Restaurant_Reservation_System.Service.Mapping;
+using Restaurant_Reservation_System.Service.Services;
+using RestaurantProject.DAL.Repositories;
 using System.Security.Claims;
 using System.Text;
 
@@ -81,6 +82,26 @@ namespace Restaurant_Reservation_System.API
         };
     });
 
+            // ეს კოდი არის პროგრამის კონფიგურაციის ნაწილი (Program.cs), სადაც ხდება აპლიკაციის ძირითადი სეტაპი.
+
+            // AddCors ნაწილი აძლევს უფლებას Angular აპლიკაციას (localhost:4200) დაუკავშირდეს API-ს.
+
+            // AddDbContext აკონფიგურირებს მონაცემთა ბაზასთან (SQL Server) კავშირს ConnectionString-ის გამოყენებით.
+
+            // AddAuthentication და AddJwtBearer აყენებს JWT ავტენტიფიკაციას.
+            // აქ მოწმდება ტოკენის სისწორე (key, ვადა და ა.შ).
+
+            // TokenValidationParameters განსაზღვრავს როგორ მოხდეს ტოკენის ვალიდაცია 
+            // (მაგ: role claim, user id claim).
+
+            // OnMessageReceived იძენს ტოკენს request-იდან:
+            // ჯერ ამოწმებს cookies-ში ("Token"), 
+            // თუ არ არის — იღებს Authorization header-იდან (Bearer token).
+
+            // გამოიყენება API-ს დაცულ endpoints-ზე ავტორიზაციისთვის.
+
+
+
             builder.Services.AddControllers();
             builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
 
@@ -90,16 +111,30 @@ namespace Restaurant_Reservation_System.API
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IRoleUserRepository, RoleUserRepository>();
             builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
-            builder.Services.AddScoped<IMenuRepository, MenuRepository>();
             builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
+            builder.Services.AddScoped<IMenuRepository, MenuRepository>();
+            builder.Services.AddScoped<IMenuItemRepository, MenuItemRepository>();
+            builder.Services.AddScoped<IRoleRepository, RoleRepository>();  
+            builder.Services.AddScoped<ITableRepository, TableRepository>();
+
+
+
 
             // Add services to the container
             builder.Services.AddScoped<IPersonService, PersonService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IRoleUserService, RoleUserService>();
             builder.Services.AddScoped<IReservationService, ReservationService>();
-            builder.Services.AddScoped<IMenuService, MenuService>();
             builder.Services.AddScoped<IRestaurantService, RestaurantService>();
+            builder.Services.AddScoped<IMenuService, MenuService>();
+            builder.Services.AddScoped<IMenuItemService, MenuItemService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
+            builder.Services.AddScoped<ITableService, TableService>();
+
+
+
+
+            builder.Services.AddScoped<IImageService, ImageService>();
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -118,8 +153,10 @@ namespace Restaurant_Reservation_System.API
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
+
             app.MapControllers();
 
             app.Run();

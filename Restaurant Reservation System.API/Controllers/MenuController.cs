@@ -1,51 +1,88 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Restaurant_Reservation_System.Dal.Repositories;
-using Restaurant_Reservation_System.Data;
-using Restaurant_Reservation_System.Data.Entities;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Restaurant_Reservation_System.Service.DTOs;
 using Restaurant_Reservation_System.Service.DTOs.Menu;
+using Restaurant_Reservation_System.Service.DTOs.MenuItem;
 using Restaurant_Reservation_System.Service.Interfaces;
+using System;
+using System.Threading.Tasks;
 
 namespace Restaurant_Reservation_System.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin,Customer")]
     public class MenuController : ControllerBase
     {
         private readonly IMenuService _menuService;
-        private readonly IMenuRepository _menuRepository;
-        private readonly RestaurantContext _context;
+        private readonly IMenuItemService _menuItemService;
+        private readonly IImageService _imageService;
+        private readonly IWebHostEnvironment _environment;
 
-        public MenuController(IMenuService menuService, IMenuRepository menuRepository, RestaurantContext context)
+        public MenuController(
+            IWebHostEnvironment environment,
+            IImageService imageService,
+            IMenuService menuService,
+            IMenuItemService menuItemService)
         {
             _menuService = menuService;
-            _menuRepository = menuRepository;
-            _context = context;
+            _menuItemService = menuItemService;
+            _environment = environment;
+            _imageService = imageService;
         }
 
-        // Admin only
-        [HttpPost("Add")]
-        public async Task<ActionResult<bool>> CreateMenu([FromBody] CreateMenuDTO model)
+        [Authorize(Roles = "Admin")]
+        [HttpPost("CreateMenu")]
+        public async Task<ActionResult<MenuDTO>> CreateMenu([FromBody] CreateMenuDTO model)
         {
             var menu = await _menuService.CreateAsync(model);
             return Ok(menu);
         }
-        [HttpPut("Update/{id:int}")]
+
+        [HttpPost("CreateMenuWithImage")]
+        public async Task<IActionResult> AddMenuWithImage([FromForm] CreateMenuDTO dto)
+        {
+            try
+            {
+                string? imagePath = await _imageService.SaveImageAsync(dto.Image, "menus", _environment.WebRootPath);
+                dto.Image = null;
+                var result = await _menuService.CreateMenuWithImageAsync(dto, imagePath);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("deleteMenuWithImage{id}")]
+        public async Task<IActionResult> DeleteMenu(int id)
+        {
+            var menu = await _menuService.GetByIdAsync(id);
+            if (menu == null) return NotFound();
+
+            await _imageService.DeleteImage(menu.ImageUrl, _environment.WebRootPath);
+            await _menuService.DeleteAsync(id);
+
+            return Ok("Deleted successfully");
+        }
+
+        [HttpPut("UpdateMenu/{id:int}")]
         public async Task<ActionResult<bool>> UpdateMenu(int id, UpdateMenuDTO model)
         {
             var menu = await _menuService.UpdateAsync(id, model);
             return Ok(menu);
         }
 
-        [HttpDelete("Remove/{id:int}")]
+        [HttpDelete("DeleteMenu/{id:int}")]
         public async Task<ActionResult<bool>> RemoveMenu(int id)
         {
-            var res = _menuService.DeleteAsync(id);
-            return Ok(res.Result);
+            var res = await _menuService.DeleteAsync(id);
+            return Ok(res);
         }
 
-        // Admin + Customer
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
@@ -53,155 +90,44 @@ namespace Restaurant_Reservation_System.API.Controllers
             return Ok(menus);
         }
 
-        // Admin + Customer
         [HttpGet("GetDishById/{id}")]
         public async Task<IActionResult> GetDishById(int id)
         {
-            var dish = await _context.Set<MenuItem>()
-                .FirstOrDefaultAsync(d => d.Id == id);
+            var dish = await _menuItemService.GetMenuItemByIdAsync(id);
+            if (dish == null) return NotFound("Dish not found.");
 
-            if (dish == null)
-                return NotFound("Dish not found.");
-
-            return Ok(new MenuItemDTO
-            {
-                Name = dish.Name,
-                Price = dish.Price,
-                IsAvaiable = dish.IsAvaiable
-            });
+            return Ok(dish);
         }
 
-        // Admin + Customer
-        [HttpGet("GetAllWithDishes")]
-        public async Task<IActionResult> GetMenusWithDishes()
-        {
-            var menus = await _context.Set<Menu>()
-                .Include(m => m.MenuItems)
-                .Select(m => new
-                {
-                    m.Id,
-                    m.Name,
-                    m.RestaurantId,
-                    Dishes = m.MenuItems
-                        .Select(d => new { d.Id, d.Name, d.Price, d.IsAvaiable })
-                })
-                .ToListAsync();
+        
 
-            return Ok(menus);
-        }
-        [HttpGet("GetMenusWithDishes/{restaurantId}")]
-        public async Task<IActionResult> GetMenusWithDishesByRestaurant(int restaurantId)
-        {
-            var menus = await _context.Set<Menu>()
-                .Where(m => m.RestaurantId == restaurantId)
-                .Include(m => m.MenuItems)
-                .Select(m => new
-                {
-                    m.Id,
-                    m.Name,
-                    m.RestaurantId,
-                    Dishes = m.MenuItems
-                        .Select(d => new { d.Id, d.Name, d.Price, d.IsAvaiable })
-                })
-                .ToListAsync();
-
-            if (!menus.Any())
-                return NotFound($"No menus found for restaurant ID {restaurantId}");
-
-            return Ok(menus);
-        }
-        [HttpGet("GetWithAvailableDishes")]
-        public async Task<IActionResult> GetMenusWithAvailableDishes()
-        {
-            var menus = await _context.Set<Menu>()
-                .Include(m => m.MenuItems)
-                .Select(m => new
-                {
-                    m.Id,
-                    m.Name,
-                    m.RestaurantId,
-                    AvailableDishes = m.MenuItems
-                        .Where(d => d.IsAvaiable)
-                        .Select(d => new { d.Id, d.Name, d.Price })
-                })
-                .ToListAsync();
-
-            return Ok(menus);
-        }
-
-        // Admin only
+        [Authorize(Roles = "Admin")]
         [HttpPost("AddDish/{id}")]
-        public async Task<ActionResult<AuthResponseDTO>> AddDishToMenu(int id, MenuItemDTO item)
+        public async Task<ActionResult<AuthResponseDTO>> AddDishToMenu(int id, [FromForm] CreateMenuItemDto dto)
         {
-            var menu = await _context.Set<Menu>()
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (menu == null)
-                return new AuthResponseDTO { Status = false, Message = "Invalid Dish Property" };
-
-            var dish = new MenuItem
+            try
             {
-                MenuId = id,
-                Name = item.Name,
-                Price = item.Price,
-                IsAvaiable = item.IsAvaiable
-            };
+                string? imagePath = null;
+                if (dto.Image != null)
+                    imagePath = await _imageService.SaveImageAsync(dto.Image, "menuitems", _environment.WebRootPath);
 
-            _context.Set<MenuItem>().Add(dish);
-            await _context.SaveChangesAsync();
+                await _menuItemService.AddDishToMenuAsync(id, dto, imagePath);
 
-            return new AuthResponseDTO { Status = true, Message = "Dish Added Successfully" };
+                return new AuthResponseDTO { Status = true, Message = "Dish Added Successfully" };
+            }
+            catch (Exception ex)
+            {
+                return new AuthResponseDTO { Status = false, Message = ex.Message };
+            }
         }
 
-        // Admin only
-        [HttpPut("UpdateDish/{menuItemId}")]
-        public async Task<ActionResult<AuthResponseDTO>> UpdateDish(int menuItemId, MenuItemDTO item)
-        {
-            var dish = await _context.Set<MenuItem>()
-                .FirstOrDefaultAsync(d => d.Id == menuItemId);
-
-            if (dish == null)
-                return new AuthResponseDTO { Status = false, Message = "Dish Not Found" };
-
-            dish.Name = item.Name;
-            dish.Price = item.Price;
-            dish.IsAvaiable = item.IsAvaiable;
-
-            await _context.SaveChangesAsync();
-            return new AuthResponseDTO { Status = true, Message = "Dish Added Successfully" };
-        }
-
-        // Admin only
-        [HttpPatch("SetAvailability/{menuItemId}")]
-        public async Task<IActionResult> SetAvailability(int menuItemId, [FromBody] bool isAvailable)
-        {
-            var dish = await _context.Set<MenuItem>()
-                .FirstOrDefaultAsync(d => d.Id == menuItemId);
-
-            if (dish == null)
-                return NotFound("Dish not found.");
-
-            dish.IsAvaiable = isAvailable;
-            await _context.SaveChangesAsync();
-
-            return Ok("Availability updated.");
-        }
-
-        // Admin only
-        //[HttpDelete("Remove/{menuId}/dishes/{dishId}")]
+        [Authorize(Roles = "Admin")]
         [HttpDelete("RemoveDish/{dishId}")]
         public async Task<ActionResult<AuthResponseDTO>> RemoveDishFromMenu(int dishId)
         {
-            var dish = await _context.Set<MenuItem>()
-                .FirstOrDefaultAsync(d => d.Id == dishId);
+            var deleted = await _menuItemService.DeleteMenuItemAsync(dishId);
+            if (!deleted) return new AuthResponseDTO { Status = false, Message = "Dish Not Found" };
 
-            if (dish == null)
-                return new AuthResponseDTO { Status = false, Message = "Dish Not Found" };
-
-            _context.Set<MenuItem>().Remove(dish);
-            await _context.SaveChangesAsync();
-
-            // Return 204 No Content since deletion was successful
             return new AuthResponseDTO { Status = true, Message = "Dish Removed Successfully" };
         }
     }

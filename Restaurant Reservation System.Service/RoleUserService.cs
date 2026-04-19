@@ -89,4 +89,17 @@ namespace Restaurant_Reservation_System.Service
             return true;
         }
     }
+
+    // ეს კოდი არის RoleUserService კლასი, რომელიც მართავს მომხმარებლისა და როლის ლოგიკას (Service Layer).
+    // იყენებს Repository-ს (_repo) მონაცემებთან სამუშაოდ და AutoMapper-ს (_mapper) ობიექტების გადასაკონვერტირებლად.
+
+    // GetByIdAsync მეთოდი იღებს RoleUser ჩანაწერს ID-ის მიხედვით და აბრუნებს DTO-ს.
+    // GetRolesByUserId აბრუნებს მომხმარებლის ყველა როლს.
+    // SetRoleByUserId ამატებს ახალ როლს მომხმარებელზე (თუ უკვე არ აქვს).
+    // RemoveRoleByUserId შლის კონკრეტულ როლს მომხმარებლიდან.
+    // CreateAsync ქმნის ახალ User-Role კავშირს.
+    // UpdateAsync ანახლებს არსებულ ჩანაწერს.
+    // RemoveAsync შლის ჩანაწერს ID-ის მიხედვით.
+
+    // გამოიყენება ბიზნეს ლოგიკის დონეზე, Repository-სა და Controller-ს შორის.
 }

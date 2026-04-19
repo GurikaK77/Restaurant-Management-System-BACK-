@@ -18,6 +18,8 @@ namespace Restaurant_Reservation_System.Data.Entities
         [Required]
         public int StatusId { get; set; }
         [Required]
+        public int TableId { get; set; }
+        [Required]
         public DateTime Date { get; set; }
         [Required]
         public int TableNumber { get; set; }
@@ -30,5 +32,8 @@ namespace Restaurant_Reservation_System.Data.Entities
         public User? User { get; set; }
         // Reservations => Status
         public ReservationStatus? Status { get; set; }
+
+        // Reservations => Table
+        public RestaurantTable? Table { get; set; }
     }
 }

@@ -2,6 +2,7 @@
 using Restaurant_Reservation_System.Dal.Repositories;
 using Restaurant_Reservation_System.Data.Entities;
 using Restaurant_Reservation_System.Service.DTOs.Menu;
+using Restaurant_Reservation_System.Service.DTOs.MenuItem;
 using Restaurant_Reservation_System.Service.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,7 @@ namespace Restaurant_Reservation_System.Service
 {
     public class MenuService : IMenuService
     {
+        
         private readonly IMenuRepository _repo;
         private readonly IMapper _mapper;
 
@@ -19,6 +21,7 @@ namespace Restaurant_Reservation_System.Service
             _repo = repo;
             _mapper = mapper;
         }
+
 
         public async Task<IEnumerable<MenuDTO>> GetAllAsync()
         {
@@ -56,5 +59,16 @@ namespace Restaurant_Reservation_System.Service
             await _repo.DeleteAsync(id);
             return true;
         }
+
+        public async Task<MenuDTO> CreateMenuWithImageAsync(CreateMenuDTO dto, string? imagePath)
+        {
+            var menu = _mapper.Map<Menu>(dto);
+            menu.ImageUrl = imagePath;
+            await _repo.AddAsync(menu);
+            
+            return _mapper.Map<MenuDTO>(menu);
+
+        }
+
     }
 }

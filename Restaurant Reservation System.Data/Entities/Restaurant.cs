@@ -31,5 +31,7 @@ namespace Restaurant_Reservation_System.Data.Entities
         public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
         // Restaurant => Menus
         public ICollection<Menu> Menus { get; set; } = new List<Menu>();
+        // Restaurant => Tables
+        public ICollection<RestaurantTable> Tables { get; set; } = new List<RestaurantTable>();
     }
 }

@@ -30,6 +30,9 @@ namespace Restaurant_Reservation_System.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(25)
@@ -126,6 +129,9 @@ namespace Restaurant_Reservation_System.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAvaiable")
                         .HasColumnType("bit");
@@ -411,6 +417,9 @@ namespace Restaurant_Reservation_System.Data.Migrations
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
+                    b.Property<int>("TableId")
+                        .HasColumnType("int");
+
                     b.Property<int>("TableNumber")
                         .HasColumnType("int");
 
@@ -421,6 +430,8 @@ namespace Restaurant_Reservation_System.Data.Migrations
                     b.HasIndex("RestaurantId");
 
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("TableId");
 
                     b.ToTable("Reservations", (string)null);
                 });
@@ -568,6 +579,29 @@ namespace Restaurant_Reservation_System.Data.Migrations
                             SeatsPerTable = 4,
                             TotalTables = 12
                         });
+                });
+
+            modelBuilder.Entity("Restaurant_Reservation_System.Data.Entities.RestaurantTable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsAvailable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.ToTable("Tables");
                 });
 
             modelBuilder.Entity("Restaurant_Reservation_System.Data.Entities.Role", b =>
@@ -728,11 +762,30 @@ namespace Restaurant_Reservation_System.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Restaurant_Reservation_System.Data.Entities.RestaurantTable", "Table")
+                        .WithMany("Reservations")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Restaurant");
 
                     b.Navigation("Status");
 
+                    b.Navigation("Table");
+
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Restaurant_Reservation_System.Data.Entities.RestaurantTable", b =>
+                {
+                    b.HasOne("Restaurant_Reservation_System.Data.Entities.Restaurant", "Restaurant")
+                        .WithMany("Tables")
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Restaurant");
                 });
 
             modelBuilder.Entity("Restaurant_Reservation_System.Data.Entities.RoleUser", b =>
@@ -784,6 +837,13 @@ namespace Restaurant_Reservation_System.Data.Migrations
                 {
                     b.Navigation("Menus");
 
+                    b.Navigation("Reservations");
+
+                    b.Navigation("Tables");
+                });
+
+            modelBuilder.Entity("Restaurant_Reservation_System.Data.Entities.RestaurantTable", b =>
+                {
                     b.Navigation("Reservations");
                 });
 

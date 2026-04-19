@@ -23,6 +23,7 @@ namespace Restaurant_Reservation_System.Data
         public DbSet<Role> Roles { get; set; }
         public DbSet<RoleUser> RoleUsers { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<RestaurantTable> RestaurantTables { get; set; }   
 
         public RestaurantContext()
         {
@@ -50,6 +51,7 @@ namespace Restaurant_Reservation_System.Data
             modelBuilder.ApplyConfiguration(new RoleConfiguration());
             modelBuilder.ApplyConfiguration(new RoleUserConfiguration());
             modelBuilder.ApplyConfiguration(new UserConfiguration());
+            modelBuilder.ApplyConfiguration(new TableConfiguration());
 
             // seeding
             modelBuilder.Entity<Role>().HasData(
@@ -241,7 +243,7 @@ namespace Restaurant_Reservation_System.Data
     new MenuItem { Id = 22, MenuId = 11, Name = "Chakapuli", Price = 18.0M, IsAvaiable = true },
     new MenuItem { Id = 23, MenuId = 12, Name = "Red Wine", Price = 11.0M, IsAvaiable = true },
     new MenuItem { Id = 24, MenuId = 12, Name = "Cola", Price = 3.0M, IsAvaiable = true }
-);
+           );
         }
     }
 }

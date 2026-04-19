@@ -45,7 +45,7 @@ namespace Restaurant_Reservation_System.Service
             if (restaurant == null)
                 return false;
 
-            // Map only the fields from model to the existing restaurant
+           
             if (!string.IsNullOrEmpty(model.Name))
                 restaurant.Name = model.Name;
 

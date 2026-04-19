@@ -38,7 +38,7 @@ namespace Restaurant_Reservation_System.API.Controllers
         }
 
         // 🔹 ADMIN ONLY
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpPost("Add")]
         public async Task<ActionResult<AuthResponseDTO>> Add(CreateRestaurantDTO model)
         {
@@ -66,7 +66,7 @@ namespace Restaurant_Reservation_System.API.Controllers
         }
 
         // 🔹 ADMIN ONLY
-        //[Authorize]
+        [Authorize(Roles = "Admin")]
         [HttpPut("Update/{id:int}")]
         public async Task<ActionResult<AuthResponseDTO>> Update(int id, UpdateRestaurantDTO model)
         {
@@ -103,7 +103,7 @@ namespace Restaurant_Reservation_System.API.Controllers
         }
 
         // 🔹 ADMIN ONLY
-        //[Authorize]
+        [Authorize(Roles = "Admin")]
         [HttpDelete("Remove/{id:int}")]
         public async Task<ActionResult<AuthResponseDTO>> Delete(int id)
         {

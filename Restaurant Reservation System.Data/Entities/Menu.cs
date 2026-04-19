@@ -18,6 +18,7 @@ namespace Restaurant_Reservation_System.Data.Entities
         [Required]
         [MaxLength(25)]
         public string Name { get; set; } = null!;
+        public string? ImageUrl { get; set; }
 
         // Menu => MenuItems
         public ICollection<MenuItem> MenuItems { get; set; } = new List<MenuItem>();

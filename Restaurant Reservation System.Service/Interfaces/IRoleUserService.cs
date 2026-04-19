@@ -19,3 +19,14 @@ namespace Restaurant_Reservation_System.Service.Interfaces
         Task<bool> RemoveAsync(int id);
     }
 }
+
+
+// ეს კოდი განსაზღვრავს IRoleUserService ინტერფეისს, რომელიც აღწერს მომხმარებლის როლებთან დაკავშირებულ ლოგიკას.
+// GetByIdAsync მეთოდი იღებს კონკრეტულ RoleUser ჩანაწერს ID-ის მიხედვით.
+// GetRolesByUserId აბრუნებს მომხმარებლის ყველა როლს.
+// CreateAsync ქმნის ახალ User-Role კავშირს.
+// SetRoleByUserId ამატებს როლს მომხმარებელზე.
+// RemoveRoleByUserId შლის კონკრეტულ როლს მომხმარებლიდან.
+// UpdateAsync ანახლებს არსებულ User-Role ჩანაწერს.
+// RemoveAsync შლის ჩანაწერს ID-ის მიხედვით.
+// გამოიყენება სერვისის დონეზე, ბიზნეს ლოგიკის სამართავად.

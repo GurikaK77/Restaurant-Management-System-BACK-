@@ -36,4 +36,9 @@ namespace Restaurant_Reservation_System.Dal.Repositories
             return hashedInputPassword == hashedPassword;
         }
     }
+
+    // ეს კოდი ქმნის PasswordHasher კლასს, რომელიც გამოიყენება პაროლების უსაფრთხოდ დასამუშავებლად.
+    // HashPassword მეთოდი იღებს პაროლს და SHA256 ალგორითმით აკოდირებს (hash) მას.
+    // VerifyPassword მეთოდი ამოწმებს, ემთხვევა თუ არა შეყვანილი პაროლი უკვე შენახულ ჰეშირებულ პაროლს.
+    // გამოიყენება ავტორიზაციისას, რათა პაროლები არ შეინახოს ჩვეულებრივი ტექსტის სახით.
 }

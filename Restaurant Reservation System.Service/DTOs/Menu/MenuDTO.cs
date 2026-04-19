@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
@@ -10,5 +11,6 @@ namespace Restaurant_Reservation_System.Service.DTOs.Menu
         public int Id { get; set; }
         public int RestaurantId { get; set; }
         public string Name { get; set; } = null!;
+        public string? ImageUrl { get; set; }
     }
 }
